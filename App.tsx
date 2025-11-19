@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { InputSection } from './components/InputSection';
 import { QuestionInterface } from './components/QuestionInterface';
@@ -7,11 +7,26 @@ import { AppState, ResumeData, JobData, Question, Answer, InterviewResult } from
 import { generateQuestions, analyzeInterview } from './services/geminiService';
 
 const App: React.FC = () => {
+  // Check system preference or default to dark
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [appState, setAppState] = useState<AppState>(AppState.IDLE);
   const [resumeData, setResumeData] = useState<ResumeData | null>(null);
   const [jobData, setJobData] = useState<JobData | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [interviewResult, setInterviewResult] = useState<InterviewResult | null>(null);
+
+  // Apply theme class to html element
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
 
   const handleStartInterview = async (resume: ResumeData, job: JobData) => {
     try {
@@ -45,10 +60,16 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-slate-200">
-      <Header />
+    <div className="min-h-screen w-full transition-colors duration-700 bg-slate-50 dark:bg-[#0B0F17]">
+      {/* Ambient Background Gradients */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-sky-200/20 dark:bg-sky-900/10 blur-[120px]" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-slate-200/20 dark:bg-slate-800/10 blur-[120px]" />
+      </div>
+
+      <Header theme={theme} toggleTheme={toggleTheme} />
       
-      <main className="pt-24 px-4 md:px-8 pb-12">
+      <main className="relative z-10 pt-40 px-6 md:px-8 pb-20 max-w-6xl mx-auto">
         {appState === AppState.IDLE && (
           <InputSection 
             onSubmit={handleStartInterview} 

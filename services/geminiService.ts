@@ -26,7 +26,11 @@ export const generateQuestions = async (
     });
     parts.push({ text: "Here is the candidate's resume (see attached file)." });
   } else if (resume.text) {
-    parts.push({ text: `CANDIDATE RESUME/PROFILE:\n${resume.text}` });
+    if (resume.text.trim().toLowerCase().startsWith('http')) {
+        parts.push({ text: `CANDIDATE PROFILE URL: ${resume.text}\nNote: Use this URL as context. If you cannot access the URL, please generate relevant questions based on a standard profile for the target role described below.` });
+    } else {
+        parts.push({ text: `CANDIDATE RESUME/EXPERIENCE:\n${resume.text}` });
+    }
   }
 
   // 2. Add Job Context
@@ -108,7 +112,7 @@ export const analyzeInterview = async (
       },
     });
   } else if (resume.text) {
-    parts.push({ text: `ORIGINAL RESUME:\n${resume.text}` });
+    parts.push({ text: `ORIGINAL RESUME/PROFILE:\n${resume.text}` });
   }
 
   // Add Transcript
